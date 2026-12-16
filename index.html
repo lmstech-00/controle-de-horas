@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Controle de Horas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F766E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Horas">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F4F6;--card:#fff;--ink:#14202B;--mute:#5E6B77;--line:#D9DFE5;--acc:#0F766E;--accbg:#D9F0EC;--warn:#B45309;--warnbg:#FBE9D3;--bad:#B42318;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171D;--card:#18222B;--ink:#E8EEF3;--mute:#93A1AD;--line:#2C3945;--acc:#4FD1C0;--accbg:#12332F;--warn:#F0A55B;--warnbg:#3A2A14;--bad:#F97066}}
+:root[data-theme="dark"]{--bg:#10171D;--card:#18222B;--ink:#E8EEF3;--mute:#93A1AD;--line:#2C3945;--acc:#4FD1C0;--accbg:#12332F;--warn:#F0A55B;--warnbg:#3A2A14;--bad:#F97066}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:12px;display:flex;flex-direction:column}
+main .card:nth-of-type(3){order:2}main .card:nth-of-type(4){order:3}main .card:nth-of-type(2){order:4}main .card:nth-of-type(5){order:5}
+h1{font-size:20px;margin:4px 0 14px;font-weight:800}
+h2{font-size:15px;margin:0 0 10px;font-weight:600;color:var(--mute)}
+.card{width:100%;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.nav b{font-size:18px;text-transform:capitalize}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:40px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri{color:#06201C}}
+:root[data-theme="dark"] button.pri{color:#06201C}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 10px;min-height:40px}
+.total{font-size:56px;font-weight:800;letter-spacing:-1px;line-height:1}
+.total small{font-size:16px;font-weight:400;color:var(--mute);letter-spacing:0;margin-left:6px}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:14px 0 8px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .3s}
+.bar.over i{background:var(--warn)}
+.status{font-size:14px;color:var(--mute)}
+.status b{color:var(--ink)}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row>label{flex:1;min-width:0;font-size:13px;color:var(--mute);display:block}
+.row>label input{margin-top:4px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.grid label{display:block;min-width:0}
+.grid label{font-size:13px;color:var(--mute)}
+.grid label input{margin-top:4px}
+.grid .full{grid-column:1/-1}
+.grid .row button{flex:1;min-height:46px}
+.row.stack{flex-wrap:wrap}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.acts{grid-column:1/-1}
+.acts button{flex:1}
+.entry:first-of-type{border-top:0}
+.entry .d{font-weight:600}
+.entry .n{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.entry .h{font-weight:800;font-size:18px;white-space:nowrap}
+.acts{display:flex;gap:8px}
+.acts button{padding:6px 10px;min-height:42px;font-size:15px}
+.del{color:var(--bad)}
+.del.sure{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+.msg{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 10px;margin:0 -10px;border-top:1px solid var(--line);cursor:pointer;border-radius:10px}
+.hrow.cur{background:var(--accbg)}
+.hrow .mn{font-weight:600;text-transform:capitalize}
+.hrow .mt{font-weight:800;font-size:18px;text-align:right}
+.hrow .mg{font-size:13px;color:var(--mute)}
+.hrow .ms{text-align:right}
+.hrow:first-child{border-top:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-top:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;border-top:0}
+tr.hist{cursor:pointer}
+tr.hist.cur td{background:var(--accbg)}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.ok{background:var(--accbg);color:var(--acc)}
+.low{background:var(--warnbg);color:var(--warn)}
+.none{color:var(--mute)}
+@media (max-width:420px){main{padding:10px}.card{padding:14px;border-radius:12px}.total{font-size:48px}h1{font-size:18px}.nav b{font-size:17px}.nav button{min-width:48px;min-height:44px}}
+@media (max-width:420px){.row.goalrow{flex-direction:column;align-items:stretch}.row.goalrow button{min-height:46px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Controle de horas</h1>
+
+<div class="card">
+  <div class="nav">
+    <button id="prev" aria-label="Mês anterior">‹</button>
+    <b id="mlabel"></b>
+    <button id="next" aria-label="Próximo mês">›</button>
+  </div>
+  <div class="total"><span id="tot">0:00</span><small id="goalTxt"></small></div>
+  <div class="bar" id="bar"><i id="fill" style="width:0"></i></div>
+  <div class="status" id="status"></div>
+</div>
+
+<div class="card">
+  <h2>Meta do mês</h2>
+  <div class="row goalrow">
+    <label>Horas (ex.: 120 ou 80:30)<input id="goalIn" inputmode="text" placeholder="Sem meta"></label>
+    <button class="pri" id="goalBtn">Salvar meta</button>
+  </div>
+  <div class="msg" id="goalMsg"></div>
+</div>
+
+<div class="card">
+  <h2 id="formTitle">Registrar horas</h2>
+  <div class="grid">
+    <label>Dia<input id="fDate" type="date"></label>
+    <label>Horas (1:30 ou 1,5)<input id="fHours" inputmode="text" placeholder="0:00"></label>
+    <label class="full">Nota (opcional)<input id="fNote" maxlength="80"></label>
+    <div class="full row">
+      <button class="pri" id="saveBtn">Adicionar</button>
+      <button id="cancelBtn" hidden>Cancelar edição</button>
+    </div>
+  </div>
+  <div class="msg" id="formMsg"></div>
+</div>
+
+<div class="card">
+  <h2>Lançamentos do mês</h2>
+  <div id="list"></div>
+</div>
+
+<div class="card">
+  <h2>Total final por mês</h2>
+  <div id="hist"></div>
+</div>
+</main>
+
+<script>
+var KEY="controle-horas-v1";
+var state={entries:[],goals:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.entries&&p.goals)state=p}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+var $=function(id){return document.getElementById(id)};
+var now=new Date();
+var cur=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+var editId=null,delId=null,delT;
+
+function parse(s){ // "1:30" | "1,5" | "2" -> minutos
+  s=String(s).trim().replace(",",".");
+  if(!s)return null;
+  var m;
+  if((m=s.match(/^(\d+):([0-5]?\d)$/)))return +m[1]*60+ +m[2];
+  if(/^\d+(\.\d+)?$/.test(s))return Math.round(parseFloat(s)*60);
+  return null;
+}
+function fmt(min){var h=Math.floor(min/60),m=min%60;return h+":"+String(m).padStart(2,"0")}
+function monthName(k){
+  var a=k.split("-");
+  return new Date(+a[0],+a[1]-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+}
+function shift(k,d){var a=k.split("-");var dt=new Date(+a[0],+a[1]-1+d,1);return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")}
+function totalOf(k){return state.entries.filter(function(e){return e.date.slice(0,7)===k}).reduce(function(s,e){return s+e.min},0)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function dayLabel(d){var a=d.split("-");return a[2]+"/"+a[1]}
+
+function defaultDate(){
+  var today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  return today.slice(0,7)===cur?today:cur+"-01";
+}
+
+function render(){
+  $("mlabel").textContent=monthName(cur);
+  var tot=totalOf(cur),goal=state.goals[cur];
+  $("tot").textContent=fmt(tot);
+  var bar=$("bar"),fill=$("fill");
+  if(goal){
+    $("goalTxt").textContent="de "+fmt(goal);
+    var pct=Math.min(100,Math.round(tot/goal*100));
+    fill.style.width=pct+"%";
+    bar.className="bar"+(tot>goal?" over":"");
+    $("status").innerHTML=tot>=goal
+      ?"Meta batida"+(tot>goal?" — <b>"+fmt(tot-goal)+"</b> a mais":"")+"."
+      :"Faltam <b>"+fmt(goal-tot)+"</b> ("+pct+"% da meta).";
+  }else{
+    $("goalTxt").textContent="";
+    fill.style.width="0";bar.className="bar";
+    $("status").textContent="Sem meta definida para este mês.";
+  }
+  $("goalIn").value=goal?fmt(goal):"";
+
+  var list=state.entries.filter(function(e){return e.date.slice(0,7)===cur}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
+  $("list").innerHTML=list.length?list.map(function(e){
+    return '<div class="entry"><div><div class="d">'+dayLabel(e.date)+'</div>'+(e.note?'<div class="n">'+esc(e.note)+'</div>':'')+'</div>'+
+    '<div class="h">'+fmt(e.min)+'</div>'+
+    '<div class="acts"><button data-edit="'+e.id+'">Editar</button><button class="del'+(delId===e.id?' sure':'')+'" data-del="'+e.id+'">'+(delId===e.id?'Toque p/ confirmar':'Excluir')+'</button></div></div>';
+  }).join(""):'<div class="empty">Nenhum lançamento neste mês. Adicione o primeiro acima.</div>';
+
+  var months={};
+  state.entries.forEach(function(e){months[e.date.slice(0,7)]=1});
+  Object.keys(state.goals).forEach(function(k){months[k]=1});
+  months[cur]=1;
+  var keys=Object.keys(months).sort().reverse();
+  $("hist").innerHTML=keys.map(function(k){
+    var t=totalOf(k),g=state.goals[k],st;
+    if(!g)st='<span class="none">Sem meta</span>';
+    else if(t>=g)st='<span class="pill ok">Meta batida</span>';
+    else st='<span class="pill low">Faltou '+fmt(g-t)+'</span>';
+    return '<div class="hrow'+(k===cur?' cur':'')+'" data-m="'+k+'"><span class="mn">'+monthName(k)+'</span><span class="mt">'+fmt(t)+'</span><span class="mg">'+(g?'Meta '+fmt(g):'')+'</span><span class="ms">'+st+'</span></div>';
+  }).join("");
+}
+
+function resetForm(){
+  editId=null;
+  $("fDate").value=defaultDate();$("fHours").value="";$("fNote").value="";
+  $("formTitle").textContent="Registrar horas";
+  $("saveBtn").textContent="Adicionar";$("cancelBtn").hidden=true;$("formMsg").textContent="";
+}
+
+$("prev").onclick=function(){cur=shift(cur,-1);resetForm();render()};
+$("next").onclick=function(){cur=shift(cur,1);resetForm();render()};
+
+$("goalBtn").onclick=function(){
+  var v=$("goalIn").value.trim();
+  if(!v){delete state.goals[cur];save();$("goalMsg").textContent="";render();return}
+  var m=parse(v);
+  if(m===null||m<=0){$("goalMsg").textContent="Use horas como 120, 80:30 ou 7,5.";return}
+  state.goals[cur]=m;save();$("goalMsg").textContent="";render();
+};
+
+$("saveBtn").onclick=function(){
+  var d=$("fDate").value,m=parse($("fHours").value),n=$("fNote").value.trim();
+  if(!d){$("formMsg").textContent="Escolha o dia.";return}
+  if(m===null||m<=0){$("formMsg").textContent="Informe as horas como 1:30 ou 1,5.";return}
+  if(m>24*60){$("formMsg").textContent="Um lançamento não pode passar de 24 horas.";return}
+  if(editId){
+    state.entries.forEach(function(e){if(e.id===editId){e.date=d;e.min=m;e.note=n}});
+  }else{
+    state.entries.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:d,min:m,note:n});
+  }
+  save();cur=d.slice(0,7);resetForm();render();
+};
+$("cancelBtn").onclick=resetForm;
+
+$("list").onclick=function(ev){
+  var t=ev.target;
+  if(t.dataset.del){
+    if(delId!==t.dataset.del){delId=t.dataset.del;clearTimeout(delT);delT=setTimeout(function(){delId=null;render()},4000);render()}else{delId=null;
+      state.entries=state.entries.filter(function(e){return e.id!==t.dataset.del});
+      save();if(editId===t.dataset.del)resetForm();render();
+    }
+  }else if(t.dataset.edit){delId=null;
+    var e=state.entries.filter(function(x){return x.id===t.dataset.edit})[0];
+    if(!e)return;
+    editId=e.id;$("fDate").value=e.date;$("fHours").value=fmt(e.min);$("fNote").value=e.note||"";
+    $("formTitle").textContent="Editar lançamento";$("saveBtn").textContent="Salvar alterações";
+    $("cancelBtn").hidden=false;$("formMsg").textContent="";
+    $("fHours").focus();$("fDate").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+};
+$("hist").onclick=function(ev){
+  var tr=ev.target.closest(".hrow");
+  if(tr&&tr.dataset.m){cur=tr.dataset.m;resetForm();render();window.scrollTo({top:0,behavior:"smooth"})}
+};
+
+resetForm();render();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
